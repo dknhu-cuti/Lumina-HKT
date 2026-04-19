@@ -1,0 +1,145 @@
+Viewed empathy_system_architecture.md:1-800
+Viewed empathy_system_architecture.md:800-900
+
+Tôi đã đọc đủ tài liệu. Bây giờ tôi sẽ tạo 2 file.
+
+Edited enums.py
+Edited models.py
+
+Hai file đã được tạo thành công:
+
+---
+
+**`backend/core/enums.py`** — 9 enum classes:
+| Enum | Values |
+|---|---|
+| `FSMState` | `REGISTRATION`, `ONBOARDING`, `CASUAL_CHAT`, `COMFORT_LIGHT`, `COMFORT_DEEP`, `CRISIS`, `STABILIZING`, `REFERRAL_OFFERED`, `REFERRAL_ACCEPTED` |
+| `MapTheme` | `SUNNY_MEADOW`, `RAINY_FOREST`, `NIGHT_CAMPFIRE`, `HEALING_OASIS` |
+| `MusicTrack` | `SAD_TINH`, `SAD_GENERAL`, `JOY`, `NORMAL`, `MOTIVATED` |
+| `TherapyMethod` | `CBT`, `ACT`, `CASUAL_COMFORT` |
+| `InputMode` | `TEXT`, `VOICE` |
+| `ReactStep` | `THOUGHT`, `ACTION`, `OBSERVATION` |
+| `ProfileSource` | `EXPLICIT`, `INFERRED` |
+| `TherapyOutcome` | `RESOLVED`, `ESCALATED`, `ABANDONED` |
+
+---
+
+**`backend/core/models.py`** — 16 Pydantic model classes:
+
+| Class | Mô tả |
+|---|---|
+| `MessageMetadata` | Sub-model cho metadata envelope |
+| `MessageEnvelope` | Phong bì message chuẩn § 1.1 |
+| `PlayerMessage` | Input thô từ người chơi |
+| `PlutchikScores` | 8 chiều cảm xúc Plutchik |
+| `EmotionAnalysis` | Output của Sentiment Agent |
+| `MemoryContext` | Context từ Memory Agent |
+| `TherapyDecision` | Quyết định từ Therapy Agent |
+| `AgentResponse` | Output của Echo Agent |
+| `MapCommand` | Lệnh cập nhật môi trường game |
+| `ProfileUpdate` | Cập nhật hồ sơ người chơi |
+| `CenterInfo` | Thông tin trung tâm tư vấn |
+| `HotlineReferral` | Gói giới thiệu chuyên gia |
+| `VerificationResult` | Kết quả kiểm duyệt |
+| `MemorySummary` | Tóm tắt ký ức hàng ngày |
+| `StateTransition` | Sự kiện chuyển FSM state |
+
+
+### Self-check step 1
+Edited draft
+
+Để review chính xác, tôi cần đọc lại cả 3 file cùng lúc.
+
+Viewed enums.py:1-82
+Viewed models.py:1-348
+
+Giờ tôi đối chiếu từng dòng với tài liệu § 1.1 và § 1.2. Dưới đây là danh sách lỗi tìm thấy:
+
+---
+
+## Kết quả Review — Các vấn đề phát hiện
+
+### ❌ `enums.py`
+
+| # | Vấn đề | Chi tiết |
+|---|---|---|
+| 1 | **`MapTheme` — sai tên enum key, sai value** | Tài liệu § 1.2 MapCommand định nghĩa: `"rainy" \| "bit_sunny" \| "normal" \| "dark"`. Tên key `SUNNY_MEADOW`, `RAINY_FOREST`, `NIGHT_CAMPFIRE`, `HEALING_OASIS` là tự đặt, không nhất quán với doc. Hơn nữa `NIGHT_CAMPFIRE = "normal"` và `HEALING_OASIS = "dark"` bị **swap ngữ nghĩa** (night-campfire không phải normal, healing-oasis không phải dark). Phải đặt tên key phản ánh đúng giá trị string. |
+| 2 | **`MapTheme` — thiếu giá trị từ FSM doc** | Doc § 5.3 và bảng § 5.2 chỉ có 4 theme: `rainy`, `bit_sunny`, `normal`, `dark`. Tên key `SUNNY_MEADOW` gây nhầm với một theme khác. |
+| 3 | **`TherapyOutcome` — import nhưng không dùng trong models.py** | `TherapyOutcome` được import trong `models.py` nhưng không có field nào dùng nó — thiếu model `TherapySession`. |
+
+### ❌ `models.py`
+
+| # | Vấn đề | Chi tiết |
+|---|---|---|
+| 4 | **`TherapyDecision` — thiếu field `guided_prompt` trong spec** | Field `guided_prompt` được thêm tự do nhưng JSON mẫu § 1.2 chỉ có `method`, `rationale`, `evidence_refs`. Tuy nhiên Agent Summary § 7 Row 5 có đề cập `guided_prompt` trong output — **giữ lại là đúng**. ✅ |
+| 5 | **`MapCommand` — `map_theme` type là `MapTheme` enum nhưng doc dùng raw string** | Vì `MapTheme` kế thừa `str`, khi serialize ra vẫn ra `"rainy"` nhưng **validation sẽ từ chối `"bit_sunny"` nếu key enum là `SUNNY_MEADOW`**. Phải đảm bảo value enum khớp với string doc. |
+| 6 | **`MapCommand` — `music_track` type `MusicTrack` nhưng doc dùng raw string** | Tương tự trên, cần đảm bảo value khớp. ✅ MusicTrack values đã đúng. |
+| 7 | **`MemorySummary` — field `date` dùng Python `date` (tên field trùng type)** | `date: date` gây shadowing tên kiểu. Phải dùng `from datetime import date as DateType` hoặc đổi tên field. |
+| 8 | **`TherapyOutcome` import nhưng không được dùng** — **thiếu `TherapySession` model** | Doc § 4.4 và § 8 Table 4 (`therapy_sessions`) cần model này. Phải thêm. |
+| 9 | **`models.py` import `TherapyOutcome` nhưng không dùng** | Sẽ có warning lint `F401 unused import`. |
+| 10 | **`MessageEnvelope.payload` — type `Dict[str, Any]` quá generic** | Doc dùng `payload: {}` — đúng dùng `Dict[str, Any]`, nhưng thiếu `model_config` để cho phép populate từ alias. Không phải lỗi nghiêm trọng, giữ lại. ✅ |
+
+---
+
+Giờ tôi sửa cả 2 file:
+
+Edited enums.py
+Edited models.py
+
+Đây là tổng hợp tất cả lỗi đã được phát hiện và sửa:
+
+---
+
+## Tổng kết Review & Fix
+
+### `enums.py` — 2 lỗi sửa
+
+| Lỗi | Trước | Sau |
+|---|---|---|
+| **MapTheme keys không nhất quán với values** | `SUNNY_MEADOW = "bit_sunny"`, `NIGHT_CAMPFIRE = "normal"`, `HEALING_OASIS = "dark"` — Key mô tả sai ngữ nghĩa, gây nhầm lẫn | `BIT_SUNNY = "bit_sunny"`, `NORMAL = "normal"`, `DARK = "dark"` — Key mirror trực tiếp value string trong doc |
+| **`RAINY_FOREST` không khớp pattern** | `RAINY_FOREST = "rainy"` | `RAINY = "rainy"` — nhất quán với naming convention |
+
+### `models.py` — 3 lỗi sửa
+
+| Lỗi | Trước | Sau |
+|---|---|---|
+| **`MemorySummary.date` shadowing built-in type** | `date: date = Field(...)` — field name trùng với type, Python shadowing | `session_date: DateType = Field(..., alias="date")` — serialize vẫn ra `"date"` trong JSON nhờ alias |
+| **`TherapySession` model bị thiếu hoàn toàn** | Không có — `TherapyOutcome` import nhưng không dùng (lint F401) | Thêm đầy đủ `TherapySession` model khớp với § 8 Table 4 `therapy_sessions` |
+| **`TherapyOutcome` unused import** | Import nhưng không có model nào dùng | Được dùng trong `TherapySession.outcome` |
+
+
+### Lưu ý cho front end
+
+
+Bước 1: Nâng cấp Pydantic Model (Giúp hệ thống nhận diện Event)
+"Mở file core/models.py. Trong schema nhận request từ Client (ví dụ PlayerMessageRequest), hãy thêm một cờ is_system_event: bool = False.
+Nếu user_input bắt đầu bằng chuỗi [SYSTEM_EVENT], hệ thống tự động set is_system_event = True."
+
+Bước 2: Nâng cấp LangGraph Orchestrator (Luồng rẽ nhánh)
+"Mở file agents/orchestrator.py (nơi định nghĩa State Graph).
+Tôi muốn cập nhật lại luồng chạy (Workflow) để hỗ trợ tính năng Proactive Agent thông qua System Events.
+
+Trong SystemState, thêm trường is_system_event: bool.
+
+Cập nhật hàm compile_workflow(): Ngay sau khi Bắt đầu (START), hãy tạo một Conditional Edge (Rẽ nhánh).
+
+Nếu is_system_event == True: Bỏ qua node_emotion_analysis và nhảy thẳng tới node_director. (Vì system event không có cảm xúc để phân tích).
+
+Nếu is_system_event == False: Luồng chạy bình thường (vào Emotion Analysis -> Director -> Verified)."
+
+Bước 3: Dạy Director Agent cách ứng xử với sự im lặng và ngày mới
+"Mở file agents/director_agent.py. Đây là nơi Agent thể hiện sự thấu cảm chủ động.
+
+Trong hàm sinh kịch bản (generate), hãy kiểm tra SystemState:
+
+Trường hợp 1: Nếu user_input == "[SYSTEM_EVENT]: SESSION_START"
+
+Yêu cầu Director BẮT BUỘC phải gọi MemoryService.get_working_context() để lấy thông tin cá nhân và tóm tắt buổi trị liệu gần nhất của user.
+
+System Prompt cần ép LLM: 'Người dùng vừa mở ứng dụng. Dựa vào trí nhớ dài hạn, hãy chủ động chào hỏi, gọi tên họ, và hỏi thăm về những sự kiện họ đã kể lần trước để tạo sự gắn kết. Đừng hỏi chung chung.'
+
+Trường hợp 2: Nếu user_input == "[SYSTEM_EVENT]: PLAYER_IDLE_60S"
+
+System Prompt cần ép LLM: 'Người dùng đã im lặng 1 phút. Dựa vào bối cảnh cuộc trò chuyện vừa diễn ra (và cảm xúc hiện tại của họ), hãy sinh ra một lời hỏi thăm nhẹ nhàng, không tạo áp lực. Có thể gợi ý một hành động an ủi như cùng nghe nhạc, hít thở sâu, hoặc nói rằng bạn vẫn đang ở đây chờ họ sẵn sàng.'
+
+Yêu cầu code xử lý if-else logic rõ ràng để thay đổi System Prompt linh hoạt dựa trên các Event này trước khi gọi LLM."

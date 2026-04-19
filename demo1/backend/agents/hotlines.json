@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Tổng đài Quốc gia Bảo vệ Trẻ em",
+    "description": "Đường dây nóng quốc gia hỗ trợ trẻ em và thanh thiếu niên gặp khó khăn tâm lý, bạo lực, xâm hại.",
+    "address": "111 (miễn phí, cả nước)",
+    "price": "Miễn phí",
+    "lat": null,
+    "lon": null
+  },
+  {
+    "name": "Đường dây nóng Ngày Mai",
+    "description": "Hỗ trợ tâm lý miễn phí cho người trẻ gặp khủng hoảng, trầm cảm, ý định tự tử.",
+    "address": "096 306 1414",
+    "price": "Miễn phí",
+    "lat": null,
+    "lon": null
+  },
+  {
+    "name": "Trung tâm Tâm lý Việt Pháp (Centre Franco-Vietnamien de Psychologie)",
+    "description": "Tư vấn tâm lý chuyên sâu 1-1 với chuyên gia được đào tạo quốc tế. Hỗ trợ trầm cảm, lo âu, PTSD.",
+    "address": "50 Nguyễn Thị Minh Khai, Q.1, TP.HCM",
+    "price": "500.000đ - 1.200.000đ / buổi",
+    "lat": 10.7725,
+    "lon": 106.699
+  },
+  {
+    "name": "Phòng khám Tâm lý & Tâm thần - Bệnh viện Đại học Y Dược TP.HCM",
+    "description": "Khám và điều trị tâm thần, lo âu, trầm cảm với bác sĩ chuyên khoa. Được bảo hiểm chi trả một phần.",
+    "address": "215 Hồng Bàng, Q.5, TP.HCM",
+    "price": "200.000đ - 500.000đ / lần khám (BHYT giảm 80%)",
+    "lat": 10.7553,
+    "lon": 106.6634
+  },
+  {
+    "name": "Tâm An Counseling",
+    "description": "Dịch vụ tư vấn tâm lý online và offline cho sinh viên, người trẻ. Giá ưu đãi cho học sinh/sinh viên.",
+    "address": "Online (Zoom) + 123 Điện Biên Phủ, Q.Bình Thạnh, TP.HCM",
+    "price": "300.000đ / buổi (SV giảm 50%)",
+    "lat": 10.8012,
+    "lon": 106.711
+  },
+  {
+    "name": "Hội Sức khỏe Tâm thần Việt Nam (VMHA)",
+    "description": "Cung cấp tài nguyên, kết nối chuyên gia, hỗ trợ cộng đồng về sức khỏe tâm thần.",
+    "address": "Hà Nội & TP.HCM (liên hệ qua website vmha.vn)",
+    "price": "Miễn phí (tư vấn cộng đồng)",
+    "lat": 21.0285,
+    "lon": 105.8542
+  },
+  {
+    "name": "Trung tâm Tâm lý Ứng dụng Hoàng Đức",
+    "description": "Tư vấn tâm lý cá nhân, gia đình, trị liệu CBT/ACT chuyên sâu.",
+    "address": "45 Nguyễn Chí Thanh, Q.5, TP.HCM",
+    "price": "400.000đ - 800.000đ / buổi",
+    "lat": 10.759,
+    "lon": 106.665
+  }
+]
