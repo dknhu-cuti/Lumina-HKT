@@ -1,0 +1,32 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[探]ogs/
+/[Mm]emoryCaptures/
+/[Uu]serSettings/
+
+# IDE files
+.vs/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+vsconfig
+vsconfig (1)
+UpgradeLog.htm
+
+# Sensitive data
+.env
+.env.*
+
+# Python/Backend
+**/__pycache__/
+**/venv/
+**/.venv/
+**/.qdrant_storage/
+**/context/
+**/draft/
